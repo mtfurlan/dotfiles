@@ -94,3 +94,10 @@ alias udevReload="sudo udevadm control --reload-rules && sudo udevadm trigger"
 alias fuck=f
 
 alias utc="TZ=Z date"
+
+funcReplace()
+{
+    local n=${1:?must pass func name}
+    shift
+    replace -S "$n"'\s*\(\)\s*\n?(?:.*;\s|[^}].*\n)*?}' "$@"
+}

@@ -2,7 +2,10 @@
 set -euo pipefail
 
 h () {
-    [ $# == 0 ] || echo "$*"
+    if [ $# != 0 ]; then
+        exec >&2 # redirect everything to stderr
+        echo "$*"
+    fi
     cat <<EOF
 Usage: $(basename "${BASH_SOURCE[0]}") [OPTION]... [--] <SEARCH> <REPLACEMENT>
 
@@ -10,34 +13,93 @@ Usage: $(basename "${BASH_SOURCE[0]}") [OPTION]... [--] <SEARCH> <REPLACEMENT>
   Matching files are modified in place. Requires ag, xargs, and sed.
 
 Available options:
-  -h, --help       Display this help and exit
+  -h, --help            Display this help and exit
+  -n, --dry-run         don't replace anything, just print diffs
+  -s, --simple          no regex
+  -S, --simpleReplace   no regex on replacemnet
+  -c, --confirm         confirm each diff
 EOF
-    [ $# == 0 ] || exit 1
-    exit 0
+    exit $(( $# != 0 ))
 }
 
-msg () {
-    echo "$*" >&2
+msg() { >&2 printf '%s\n' "$*"; }
+die() {
+    [[ -n "${1-}" ]] && msg "${1-}"
+    exit "${2:-1}"
 }
 
-die () {
-    msg "$*"
-    exit 1
-}
 
-if ! PARSED_ARGS=$(getopt -o h --long help -n "$0" -- "$@") ; then
+if ! PARSED_ARGS=$(getopt -o hnsSc --long help,dry-run,simpleReplace,confirm -n "$0" -- "$@") ; then
     h "getopt issue ^"
 fi
 eval set -- "$PARSED_ARGS"
+
+dry=false
+simpleSearch=false
+simpleReplace=false
+confirm=false
 while true ; do
     case "$1" in
         -h|--help) h ;;
+        -n|--dry-run) dry=true; shift ;;
+        -s|--simple) simpleSearch=true; simpleReplace=true; shift ;;
+        -S|--simpleReplace) simpleReplace=true; shift ;;
+        -c|--confirm) confirm=true; shift ;;
         --) shift ; break ;;
         *) die "issue parsing args, unexpected argument '$1'!" ;;
     esac
 done
 
+if (( $# != 2 )); then
+    msg "expexted 2 args search replace, got:"
+    printf "    %q\n" "$@"
+    die
+fi
+
 search=${1:-}
 replacement=${2:-}
-# Preserve the original function's final xargs status rather than ag's status.
-xargs -0 -l -- sed -E -i "s/$search/$replacement/g" < <(ag -l0 "$search")
+
+
+if [[ "$simpleSearch" == true ]]; then
+    search=$(printf '%s' "$search" | perl -gne 'print quotemeta')
+fi
+if [[ "$simpleReplace" == true ]]; then
+    replacement=$(printf '%s' "$replacement" | perl -gne 'print quotemeta')
+fi
+
+readarray -d '' files < <(ag -l0 "$search")
+
+if (( ${#files[@]} == 0 )); then
+    msg "no matches for '$search'"
+    exit 0
+fi
+
+
+if [[ "$dry" == true ]] || [[ "$confirm" == true ]]; then
+    tmp=$(mktemp -t "replace.XXXX")
+    trap 'rm $tmp' EXIT
+
+    for f in "${files[@]}"; do
+        perl -0pe "s/$search/$replacement/g" "$f" > "$tmp"
+        diff -u --label "$f" --label "$f" "$f" "$tmp" | diff-so-fancy || true
+        if [[ "$confirm" == true ]]; then
+            while true; do
+                read -r -p "you like the change [y/N] " response
+                case "$response" in
+                    [nN][oO]|[nN]|'')
+                        break
+                        ;;
+                    [yY][eE][sS]|[yY])
+                        cp "$tmp" "$f"
+                        break
+                        ;;
+                    *)
+                        msg "unknown input '$response'"
+                        ;;
+                esac
+            done
+        fi
+    done
+else
+    printf "%s\0" "${files[@]}" | xargs -0 -l -- perl -i -0pe "s/$search/$replacement/g"
+fi
