@@ -22,15 +22,10 @@ EOF
     exit 0
 }
 
-msg() {
-    echo >&2 -e "${1-}"
-}
-
+msg() { >&2 printf '%s\n' "$*"; }
 die() {
-    local msg=$1
-    local code=${2-1} # default exit status 1
-    msg "$msg"
-    exit "$code"
+    [[ -n "${1-}" ]] && msg "${1-}"
+    exit "${2:-1}"
 }
 
 if ! PARSED_ARGS=$(getopt -o hu --long help,update -n "$0" -- "$@") ; then
