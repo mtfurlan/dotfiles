@@ -1,36 +1,51 @@
 #!/bin/bash
 set -e
-cd $(dirname "$0")
 
-# Reset
-Reset='\033[0m'       # Text Reset
+excludes=("$HOME/.*" "$HOME/src/linux")
 
-# Regular Colors
-Black='\033[0;30m'        # Black
-Red='\033[0;31m'          # Red
-Green='\033[0;32m'        # Green
-Yellow='\033[0;33m'       # Yellow
-Blue='\033[0;34m'         # Blue
-Purple='\033[0;35m'       # Purple
-Cyan='\033[0;36m'         # Cyan
-White='\033[0;37m'        # White
+readarray -d '' repos < <(find "$HOME" -type d -name .git -prune -printf '%h\0')
 
-excludes=("$HOME/mediawiki" "$HOME/." "$HOME/eudyptula/system/linux")
+for repo in "${repos[@]}"; do
+    # TODO: excludes doesn't work
+    for e in "${excludes[@]}"; do
+        # shellcheck disable=SC2053 # do glob matching
+        if [[ "$repo" == $e ]]; then
+            continue
+        fi
+    done
+    echo -ne "$repo: "
 
-function locateAllRepos {
-    #so we want IFS to be newline for the loop bit, but space to parse excludes
-    IFS=$' '
-    locate "$HOME/**/.git" -0 | grep -zFv ${excludes[@]/#/-e } | sed 's/\.git$//' -z | xargs --null -I {} realpath --relative-to="$HOME" {} | sed 's/^/.\//'
-}
+    # single network round trip for branches and tags
+    git -C "$repo" fetch --quiet --all --prune --tags --force --prune-tags || true
 
-IFS=$'\n'
-for repo in $(locateAllRepos); do
-    echo -ne "$Purple$repo$Reset: \n"
-    pushd "$HOME/$repo" >/dev/null
-    updates=$(git fetch --all 2>&1 | grep '\->' || true)
-    git status -b --porcelain | sed 's/^## \(.\+\)/(\1)/; s/^\([? ]\)/    \1/g'
-    if [ ! -z "$updates" ]; then
-        echo "$updates"
+    # only rebase when the current branch tracks an upstream (skips detached HEAD)
+    git -C "$repo" rev-parse --verify --quiet '@{u}' > /dev/null 2>&1 || rc=$?
+    if (( rc != 0 )); then
+        echo "up to date"
+        continue
     fi
-    popd >/dev/null
+
+    before=$(git -C "$repo" rev-parse HEAD)
+    if [[ -f "$repo/.gitmodules" ]]; then
+        # submodules need their own fetch
+        git -C "$repo" pull --quiet --rebase --autostash --recurse-submodules || true
+    else
+        # already fetched: rebase onto @{u} locally (same as pull --rebase)
+        git -C "$repo" rebase --quiet --autostash || rc=$?
+    fi
+    if (( rc != 0 )); then
+        # don't leave the repo mid-rebase; abort may fail if no rebase started
+        git -C "$repo" rebase --abort > /dev/null 2>&1 || true
+        echo "failed to rebase $repo"
+        continue
+    fi
+
+    after=$(git -C "$repo" rev-parse HEAD)
+
+    if [[ "$before" != "$after" ]]; then
+        echo "updated"
+    else
+        echo "up to date"
+    fi
+
 done

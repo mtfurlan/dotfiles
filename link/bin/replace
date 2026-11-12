@@ -59,6 +59,7 @@ fi
 search=${1:-}
 replacement=${2:-}
 
+# TODO: escape / in search/replace
 
 if [[ "$simpleSearch" == true ]]; then
     search=$(printf '%s' "$search" | perl -gne 'print quotemeta')
@@ -77,7 +78,7 @@ fi
 
 if [[ "$dry" == true ]] || [[ "$confirm" == true ]]; then
     tmp=$(mktemp -t "replace.XXXX")
-    trap 'rm $tmp' EXIT
+    trap 'rm "$tmp"' EXIT
 
     for f in "${files[@]}"; do
         perl -0pe "s/$search/$replacement/g" "$f" > "$tmp"

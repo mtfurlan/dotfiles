@@ -10,7 +10,7 @@ clone_or_pull() {
         git pull
         popd
     else
-        git clone $2
+        git clone "$2"
     fi
 }
 
@@ -48,15 +48,15 @@ sudo dpkg -i ./kicad-libraries-dummy*.deb
 echo "${Red}edit ~/.config/kicad/kicad_common to have the EnvironmentVariables section look like${None}"
 cat <<EOF
 
-DIGIKEY_KICAD_LIBRARY=/home/mark/kicad/digikey-kicad-library
-KICAD_SYMBOL_DIR=/home/mark/kicad/official_libs/kicad-symbols
-KISYS3DMOD=/home/mark/kicad/official_libs/kicad-packages3D
-KISYSMOD=/home/mark/kicad/official_libs/kicad-footprint
-KICAD_PTEMPLATES=/home/mark/kicad/official_libs/kicad-templates
+DIGIKEY_KICAD_LIBRARY=~/kicad/digikey-kicad-library
+KICAD_SYMBOL_DIR=~/kicad/official_libs/kicad-symbols
+KISYS3DMOD=~/kicad/official_libs/kicad-packages3D
+KISYSMOD=~/kicad/official_libs/kicad-footprints
+KICAD_PTEMPLATES=~/kicad/official_libs/kicad-templates
 # don't modify these in the file
 KIGITHUB=https://github.com/KiCad
 KICAD_TEMPLATE_DIR=/usr/share/kicad/template
-KICAD_USER_TEMPLATE_DIR=/home/mark/template
+KICAD_USER_TEMPLATE_DIR=~/template
 
 EOF
 

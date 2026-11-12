@@ -61,8 +61,8 @@ done
 configureGithub()
 {
     local owner=$1
-    local repo=$1
-    local branch=$1
+    local repo=$2
+    local branch=$3
 
     ruleset=$(gh api "/repos/$owner/$repo/rules/branches/$branch" -q '.[] | select(.type == "pull_request") | .ruleset_id')
     if [ -z "$ruleset" ]; then

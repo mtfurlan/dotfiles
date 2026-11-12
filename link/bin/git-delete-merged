@@ -54,7 +54,7 @@ else
 fi
 
 branch=$(git rev-parse --abbrev-ref HEAD)
-if [[ "$branchesToDelete" == "*$branch*" ]]; then
+if [[ "$branchesToDelete" == *"$branch"* ]]; then
     echo "on a deleted upstream branch, checking out develop"
     if [ "$dryRun" == false ]; then
         git checkout develop
