@@ -230,7 +230,11 @@ function init_files() {
     # menu_selects is list of options that are selected
     menu_options=()
     menu_selects=()
-    for i in "${!f[@]}"; do menu_options[i]="$(basename "${f[i]}")"; done
+    for i in "${!f[@]}"; do
+        if [[ -x "${f[i]}" ]]; then
+            menu_options[i]="$(basename "${f[i]}")"
+        fi
+    done
 
     if [[ -e "$init_file" ]]; then
         # Read cache file if possible
