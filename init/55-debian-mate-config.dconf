@@ -1,6 +1,7 @@
 [general]
 history-mate-run=['pavucontrol', 'chromium', 'librewolf', 'signal-desktop', 'keepassxc', 'syncthing-gtk', 'qalculate', 'strawberry', 'arandr', 'kicad']
-object-id-list=['notification-area', 'clock', 'object-2', 'object-0', 'object-1', 'object-3']
+object-id-list=['notification-area', 'clock', 'object-2', 'object-0', 'object-3', 'object-1']
+show-program-list=true
 toplevel-id-list=['top']
 
 [objects/clock]
@@ -12,6 +13,7 @@ relative-to-edge='end'
 toplevel-id='top'
 
 [objects/clock/prefs]
+cities=@as []
 custom-format='%F | %a %b | %T'
 format='custom'
 show-seconds=true
@@ -20,7 +22,7 @@ show-seconds=true
 applet-iid='NotificationAreaAppletFactory::NotificationArea'
 locked=true
 object-type='applet'
-position=20
+position=209
 relative-to-edge='end'
 toplevel-id='top'
 
@@ -28,28 +30,31 @@ toplevel-id='top'
 applet-iid='WnckletFactory::WindowListApplet'
 locked=true
 object-type='applet'
-position=20
+position=0
 relative-to-edge='start'
+tooltip='Compact Menu'
 toplevel-id='top'
+use-menu-path=false
 
 [objects/object-1]
-launcher-location='/usr/share/applications/Alacritty.desktop'
+applet-iid='WnckletFactory::WindowListApplet'
 locked=true
-object-type='launcher'
-position=10
-relative-to-edge='start'
+object-type='applet'
+position=48
 toplevel-id='top'
 
 [objects/object-2]
+launcher-location='/usr/share/applications/Alacritty.desktop'
 locked=true
 object-type='menu'
-position=0
+position=24
 tooltip='Compact Menu'
 toplevel-id='top'
 use-menu-path=false
 
 [objects/object-3]
 action-type='shutdown'
+applet-iid='BattstatAppletFactory::BattstatApplet'
 locked=true
 object-type='action'
 position=0
