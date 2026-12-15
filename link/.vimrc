@@ -228,25 +228,22 @@ hi Search cterm=NONE ctermfg=black ctermbg=blue
 :match ExtraWhitespace /\s\+\%#\@<!$/
 
 " === Column Limit ===
-" https://stackoverflow.com/a/21406581
+highlight CollumnLimitSoft ctermbg=DarkGrey guibg=DarkGrey
+highlight CollumnLimitHard ctermbg=DarkRed guibg=DarkRed
+
+function! s:AddColumnLimits() abort
+  if exists('w:column_limit_ids')
+    return
+  endif
+  let w:column_limit_ids = [
+        \ matchadd('CollumnLimitSoft', '^.\{80}\zs.', -1),
+        \ matchadd('CollumnLimitHard', '^.\{120}\zs.', -1),
+        \ ]
+endfunction
+
 augroup collumnLimit
   autocmd!
-  autocmd BufEnter,WinEnter,FileType *
-        \ highlight CollumnLimitSoft ctermbg=DarkGrey guibg=DarkGrey
-  let softLimit = 80
-  let softPattern =
-        \ '\%<' . (softLimit+2) . 'v.\%>' . (softLimit+1) . 'v'
-  autocmd BufEnter,WinEnter,FileType *
-        \ let w:m1=matchadd('CollumnLimitSoft', softPattern, -1)
-
-
-  autocmd BufEnter,WinEnter,FileType *
-        \ highlight CollumnLimitHard ctermbg=DarkRed guibg=DarkRed
-  let hardLimit = 120
-  let hardPattern =
-        \ '\%<' . (hardLimit+2) . 'v.\%>' . (hardLimit+1) . 'v'
-  autocmd BufEnter,WinEnter,FileType *
-        \ let w:m1=matchadd('CollumnLimitHard', hardPattern, -1)
+  autocmd VimEnter,WinEnter * call s:AddColumnLimits()
 augroup END
 
 
