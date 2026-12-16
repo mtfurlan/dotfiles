@@ -1,0 +1,11 @@
+#!/bin/bash
+
+if [[ "${1:-}" == "-h" ]] || [[ "${1:-}" == "--help" ]]; then
+    cat <<EOF
+Usage: git tree [ROOT DIR]
+  make a tree out of directories under ROOT DIR or current directorty
+EOF
+    exit 0
+fi
+
+find "${1:-.}" -name .git -type d -prune | tree --fromfile .

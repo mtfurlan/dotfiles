@@ -1,4 +1,12 @@
 #!/bin/bash
+if [[ "${1:-}" == "-h" ]] || [[ "${1:-}" == "--help" ]]; then
+    cat <<EOF
+Usage: git boop [MESSAGE]
+  push an empty commit with MESSAGE(default "boop")
+  handles changes in the current dir
+EOF
+    exit 0
+fi
 # https://gist.github.com/AstraLuma/c9392dec5d2f7a301b4650aa0762bd39
 git reset --soft "$(git commit-tree -p HEAD -m "${1:-boop}" "$(git cat-file -p HEAD | grep tree | head -n 1 | awk '{print $2}')")"
 git push
