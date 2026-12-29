@@ -77,7 +77,7 @@ fi
 
 
 if [[ "$dry" == true ]] || [[ "$confirm" == true ]]; then
-    tmp=$(mktemp -t "replace.XXXX")
+    tmp=$(mktemp -t "replace.XXXXXX")
     trap 'rm "$tmp"' EXIT
 
     for f in "${files[@]}"; do
@@ -102,5 +102,5 @@ if [[ "$dry" == true ]] || [[ "$confirm" == true ]]; then
         fi
     done
 else
-    printf "%s\0" "${files[@]}" | xargs -0 -l -- perl -i -0pe "s/$search/$replacement/g"
+    printf "%s\0" "${files[@]}" | xargs -0 -- perl -i -0pe "s/$search/$replacement/g"
 fi
